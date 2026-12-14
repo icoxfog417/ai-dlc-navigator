@@ -57,7 +57,9 @@ solo Unit workflows record three independent settings:
 `Construction Verification Command` is a separate intent-level Runtime State
 field, with no automatic default. Delivery Planning proposes a real project check
 and records a human approval receipt before the typed setter writes it. A
-greenfield project without a runnable check may defer to the first checkpoint.
+greenfield project without a runnable check may defer to the first checkpoint;
+on Kiro IDE and Kiro CLI v3 a side-by-side batch then asks once its plans are
+approved, before its initial `prepare`.
 The same command is reused for all Unit/batch checkpoints; choosing or changing
 it requires the [recorded-command flow](../guide/12-cli-commands.md#construction-verification-command-record-human-authorization),
 never generic `state set` or an autonomy grant.
@@ -177,7 +179,10 @@ The verifier records a tool-owned `CHECKPOINT_VERIFICATION_RECORDED` receipt
 alongside the proof file, and approval requires that receipt; a hand-written
 proof file cannot verify a Unit. On a checkout with no proof file at all (a
 fresh clone, another machine), that receipt stands in for the proof of a Unit
-already approved whose evidence is unchanged, so nothing runs again.
+already approved whose evidence is unchanged, so nothing runs again. In the same
+way, at the close of a Code Generation built side by side whose every batch is
+approved, a Unit's written review that is not on this machine keeps its recorded
+verdict under every Guard Policy, said once per Unit.
 
 A final stage directive carrying `construction_policy.completion_only: true`
 and `human_completion_required: false` only reconciles recorded approvals: skip
