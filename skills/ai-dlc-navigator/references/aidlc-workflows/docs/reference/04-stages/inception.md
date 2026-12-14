@@ -230,10 +230,7 @@ by `aidlc engine workspace codekb --repo <repo>`:
 
 ### Approval Gate
 
-Standard 2-option gate: **Approve** / **Request Changes**. The stage file
-labels Approve "continue to Requirements Analysis"; the engine routes to the
-next stage the plan runs, which is Practices Discovery in the scopes that
-include it.
+Standard 2-option gate: **Approve** / **Request Changes**.
 
 ### Notes
 
@@ -300,8 +297,16 @@ Four lead artifacts plus three spoke contributions are written to
 
 - `team-practices.md` -- descriptive, team-voice prose. Five sections matching
   `team.md` headings: Way of Working, Walking Skeleton, Testing Posture,
-  Deployment, Code Style. Testing Posture carries structured
-  `Methodology: tdd|bdd|atdd|test-after|custom` and `Ordering: ...` bullets;
+  Deployment, Code Style. Way of Working carries the
+  `Integration branch: <branch>` line team work reads and, when the team's
+  answer says how changes reach that branch, the
+  `Changes reach main: by pull request|by direct push` line the share question
+  reads; where the work's code
+  is in repos of its own and this checkout is on another branch, the gate
+  says which branch Approve names for AI-DLC's records and plan
+  (`practicesBranchOffCheckout` in `aidlc-unit.ts`). Testing Posture carries
+  structured `Methodology: tdd|bdd|atdd|test-after|custom` and `Ordering: ...`
+  bullets;
   coverage/tooling/scope notes remain additional prose. The Methodology value
   is one of those five and nothing else, with its reasons in a separate
   `Methodology evidence:` bullet: the gate does not open on a value Code
@@ -311,6 +316,9 @@ Four lead artifacts plus three spoke contributions are written to
   mix, which is `custom`, so that value is never split.
 - `discovered-rules.md` -- corrective, agent-facing. Two sections: Mandated
   (`ALWAYS …` rules) and Forbidden (`NEVER …` rules).
+  Each rule is one list item, and only those list items are rules
+  (`practicesRulesToAdd` in `aidlc-state.ts`): the gate's line names the ones
+  Approve adds to `project.md`, and `practices-promote` writes exactly those.
 - `evidence.md` -- per-agent finding summary; freshness trail for re-runs.
 - `practices-discovery-timestamp.md` -- run timestamp + commit hash.
 - `contributions/aidlc-{quality,developer,devsecops}-agent.md` -- one
@@ -324,6 +332,10 @@ On affirmation, content is promoted to:
   overwrite section content rather than accumulate).
 - `aidlc/spaces/<active-space>/memory/project.md` -- append-under-heading
   via `appendUnderHeading` (rules accumulate; date stamps distinguish them).
+
+A heading either file lacks is added at its end first (`ensureHeading`), so the
+save also works in a space made by `space create`, whose `team.md` and
+`project.md` start as one line, and in a file a team trimmed by hand.
 
 ### Steps
 
@@ -344,7 +356,7 @@ On affirmation, content is promoted to:
 4. **Human Interview** -- Present structured questions after all three spokes
    return. Brownfield asks evidence gaps and policy judgments; greenfield asks
    all five practice areas with org defaults as suggestions. Re-runs pre-fill
-   prior affirmed statements. Log every question and exact answer.
+   prior affirmed statements.
 5. **Lead Integration** -- Dispatch the pipeline-deploy lead again with the
    draft, all three contribution paths, and the interview answers. The lead
    alone integrates the final artifacts and emits `PRACTICES_DISCOVERED`.
@@ -363,7 +375,7 @@ On affirmation, content is promoted to:
    aidlc engine state practices-promote \
      --team-practices <record>/inception/practices-discovery/team-practices.md \
      --discovered-rules <record>/inception/practices-discovery/discovered-rules.md \
-     --affirming-user "<user>"
+     --affirming-user '<user>'
    ```
 
    It writes `project.md` first and `team.md` second and emits
@@ -456,10 +468,7 @@ large scope with significant unknowns.
    - **Scope**: Single component, multi-component, system-wide
    - **Complexity**: Simple, standard, complex
 
-3. **Determine Depth** -- Based on complexity assessment:
-   - **Minimal**: Clear request, narrow scope, well-understood domain
-   - **Standard**: Moderate scope, some unknowns, multiple stakeholders
-   - **Comprehensive**: Large scope, significant unknowns, complex domain
+3. **Determine Depth**
 
 4. **Assess Current Requirements** -- Extract and organize what is already
    known from the user's input: explicit functional requirements, implied
@@ -492,23 +501,21 @@ large scope with significant unknowns.
    all six dimensions. Create
    `<record>/inception/requirements-analysis/requirements-analysis-questions.md`
    using the `[Answer]:` tag format. Include context-appropriate questions with
-   A-E options (A-D on Claude Code). Every ordinary clarifying question must end with `X. Other (please specify)` as
+   A-E options (A-D on Claude Code, A-C on Codex). Every ordinary clarifying question must end with `X. Other (please specify)` as
    the final option. All `[Answer]:` tags left blank.
-
-   Offer the tri-mode question flow: Guide Me / Edit File / Chat.
 
 7. **Collect and Analyze Answers** -- Read the questions file, confirm all
    `[Answer]:` tags are filled. If any are blank, present unanswered questions
    via AskUserQuestion and write answers back. Do NOT proceed with partial
    answers. Run:
    - MANDATORY ambiguity detection: scan all responses for vague language
-     ("mix of", "not sure", "depends", "probably", "maybe")
+     ("mix of", "not sure", "depends")
    - Contradiction check between answers
    - Missing detail identification
 
 8. **Follow-Up Questions** -- If ANY ambiguity, vagueness, or contradictions
    found, create follow-up questions targeting the specific issues. Resolve
-   all ambiguities before proceeding. "When in doubt, ask."
+   all ambiguities before proceeding.
 
 9. **Generate Requirements** -- Create
     `<record>/inception/requirements-analysis/requirements.md` containing:
@@ -631,7 +638,7 @@ not in the upstream reference.
    key value areas (if executing) or alternative coverage (if skipping).
 
    If skipping, call `aidlc-orchestrate.ts report --stage user-stories
-   --result skipped --reason "<reason from the assessment>"`. The engine
+   --result skipped --reason '<reason from the assessment>'`. The engine
    records `[S]` and routes before artifact or ensemble-evidence checks.
 
 3. **Load Prior Context** -- Read
@@ -655,11 +662,11 @@ not in the upstream reference.
      personas and story granularity
 
 5. **Collect Answers** -- Collect answers following stage-protocol.md section 3
-   question flow (offer interaction mode choice, collect answers, write back to
+   question flow (collect answers, write back to
    file).
 
 6. **Analyze Answers** -- MANDATORY ambiguity analysis: scan all responses for
-   vague language ("mix of", "not sure", "depends", "probably"). Check for
+   vague language ("mix of", "not sure", "depends"). Check for
    contradictions. Identify missing details. Create follow-up questions if ANY
    ambiguity found.
 
@@ -755,7 +762,7 @@ Changes**.
 |------------------|------------------------------------------------------------------------|
 | Phase            | Inception                                                              |
 | Stage #          | 2.5                                                                    |
-| Condition        | CONDITIONAL -- execute when user-facing UI exists and rough mockups were produced in Ideation; for APIs, refine interaction diagrams |
+| Condition        | CONDITIONAL -- execute when user-facing UI exists; for APIs, refine interaction diagrams |
 | Lead Agent       | aidlc-design-agent                                                           |
 | Support Agents   | aidlc-product-agent (validates against stories)                              |
 | Mode             | inline                                                                 |
@@ -1008,6 +1015,9 @@ actual unit artifacts.
   (`<record>/inception/domain-design/components.md`)
 - `<record>/inception/requirements-analysis/requirements.md`
 - `<record>/inception/user-stories/stories.md` (if produced)
+- `<record>/inception/refined-mockups/mockups.md` and `interaction-spec.md`
+  (if produced): the screens, controls and commands each need a Unit that
+  builds them
 
 ### Steps
 
@@ -1063,8 +1073,8 @@ All 4 artifacts written to `<record>/inception/units-generation/`:
 
 | File                            | Contents                                                    |
 |---------------------------------|-------------------------------------------------------------|
-| `unit-of-work.md`               | Unit definitions (name, description, boundaries), responsibilities, deployment model per Unit (standalone/shared/embedded), relative complexity estimate (S/M/L/XL), unit kind (`service`/`spec`/`ui`/`packaging`/`library`, drives which construction design artifacts apply), implementation notes and constraints |
-| `unit-of-work-dependency.md`    | Dependency DAG between Units (directed edges, cycle-free), integration points (APIs/shared data/events), parallel development opportunities (sets of Units with no dependency between them). Topology only, economic path-choice (recommended order, critical path) is 2.9's job. The fenced `yaml` edge block mirrors the DAG and may tag each unit with an optional `kind:` (see [Runtime graph](../13-runtime-graph.md) `bolt_dag.units[].kind`) |
+| `unit-of-work.md`               | Unit definitions (name, description, boundaries), responsibilities, deployment model per Unit (standalone/shared/embedded), relative complexity estimate (S/M/L/XL), unit kind (`service`/`spec`/`ui`/`packaging`/`library`, drives which construction design artifacts apply), implementation notes and constraints, and, when the work records repos, each Unit's likely repos (a repo, or a folder inside one big repo; a guide only) |
+| `unit-of-work-dependency.md`    | Dependency DAG between Units (directed edges, cycle-free), integration points (APIs/shared data/events), parallel development opportunities (sets of Units with no dependency between them). Topology only, economic path-choice (recommended order, critical path) is 2.9's job. The fenced `yaml` edge block mirrors the DAG and may tag each unit with an optional `kind:` (see [Runtime graph](../13-runtime-graph.md) `bolt_dag.units[].kind`) and its likely repos as `repos:` (a guide; a name the work does not record is said once after the stage and kept as written) |
 | `unit-of-work-story-map.md`     | One row per upstream item mapped to implementing Unit(s), keyed as the traceability enumeration is keyed (`USx.y` when `stories.md` is produced, and only `USx.y` rows are read; otherwise `FR`, a requirement with sub-requirements by its `FR{n}.{m}` IDs, plus optional `NFR` rows for any NFR the scope traces), cross-cutting rows spanning multiple Units, implementation order within each Unit, coverage verification (every enumerated ID assigned, every Unit has rows) |
 | `traceability.json`             | Coverage table deriving the Unit set from the generated Unit artifacts and verifying every enumerated ID maps to its declared target Unit; validated by the `traceability` sensor |
 
@@ -1101,6 +1111,15 @@ names) / **Request Changes**.
 - The story map provides traceability: every user story (or every functional
   requirement, when no stories are produced) must be assigned to at least one
   Unit, and every Unit must have at least one row.
+- With stories, a story whose row names only `library`, `spec` or `packaging`
+  Units says how it is reached: `existing: <where>` when the product already
+  has the place, `interface` when its caller is a developer or another system,
+  in the `Reached through` column of its row or once as a `Reached through:`
+  line. Otherwise the traceability check names it.
+- When the stage runs again after Construction began, in team-owned
+  Construction, a story whose row names only finished Units must have every
+  acceptance criterion built or settled, as Build and Test's coverage reads it,
+  or the traceability check names it.
 - The aidlc-delivery-agent provides feasibility validation and prioritization input,
   ensuring the decomposition is practical from a delivery perspective.
 
@@ -1352,8 +1371,8 @@ Changes**. The user can override stage inclusion/exclusion at this gate.
   dependencies defined in the component catalogue (`components.md`) and the
   unit-of-work-dependency artifact.
 - Team allocation draws from the Team Formation artifacts (Stage 1.5) if
-  they exist; when 1.5 is SKIP (mvp, classic, workshop), all Bolts are executed by
-  aidlc-developer-agent (AI).
+  they exist; when 1.5 is SKIP (mvp, classic, workshop), every Bolt is planned
+  for aidlc-developer-agent (AI). The allocation is a plan, not the decision.
 
 ---
 
@@ -1441,8 +1460,7 @@ See `docs/guide/04-phases-and-stages.md` for the current Construction walk.
   definition
 - **Stage Protocol**: `core/aidlc-common/protocols/stage-protocol.md`
   -- Approval gates, question format, completion messages, and the §13 Learnings
-  Ritual. Phase boundary verification lives in
-  `stage-protocol-governance.md` §13.
+  Ritual.
 - **Ideation Phase**: `docs/reference/04-stages/ideation.md` -- Previous phase
   documentation
 - **Construction Phase**: `docs/reference/04-stages/construction.md` — conditional
